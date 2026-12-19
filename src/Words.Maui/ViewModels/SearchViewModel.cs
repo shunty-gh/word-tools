@@ -115,6 +115,9 @@ public sealed partial class SearchViewModel : ObservableObject
     public partial bool IncludeRacy { get; set; }
 
     [ObservableProperty]
+    public partial bool SingleWordsOnly { get; set; }
+
+    [ObservableProperty]
     public partial bool OnlyMyWords { get; set; }
 
     public IReadOnlyList<string> WordCounts { get; } = ["2 words", "3 words"];
@@ -335,6 +338,7 @@ public sealed partial class SearchViewModel : ObservableObject
     {
         Sources = OnlyMyWords ? Core.Sources.Personal : Core.Sources.All,
         IncludeRacy = IncludeRacy,
+        Kinds = SingleWordsOnly ? EntryKinds.SingleWord : EntryKinds.All,
     };
 
     private async Task<Found> CollectAsync(WordEngine engine, CancellationToken cancellationToken)
