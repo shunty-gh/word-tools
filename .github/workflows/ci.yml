@@ -40,13 +40,16 @@ jobs:
   # same workloads. Windows would need its own runner.
   maui:
     name: MAUI (${{ matrix.framework }})
-    runs-on: macos-latest
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
         framework: [net11.0-maccatalyst, net11.0-ios, net11.0-android]
     steps:
       - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
 
       - uses: actions/setup-dotnet@v6
         with:
