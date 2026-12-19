@@ -1,7 +1,7 @@
 # Implementation plan — CLI first
 
 Target the command-line app first. Everything the CLI needs lives in `Words.Core`, a
-plain `net10.0` library with no console, file-system or UI dependencies, so the later
+plain `net11.0` library with no console, file-system or UI dependencies, so the later
 MAUI and Blazor front ends consume it unchanged.
 
 See [CONTEXT.md](../CONTEXT.md) for the vocabulary used throughout, and
@@ -412,7 +412,7 @@ building it.
 
 | Area | Decision |
 |---|---|
-| Stack | C#, .NET 10 LTS; engine targets plain `net10.0` |
+| Stack | C#, .NET 11 LTS; engine targets plain `net11.0` |
 | Lexicon | ESDB 2026.02.25 (formerly SCOWL) as spine + Nediger, merged offline, committed |
 | Dialect | Both British variants, `-ise`/traditional and `-ize`/Oxford |
 | Size / variants | Size 80 of 35–85; variant level 8; roman numerals in, hacker terms out |
