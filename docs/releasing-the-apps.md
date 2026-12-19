@@ -168,7 +168,7 @@ to the App Store, and not much before.
 
 ## What is still unmeasured
 
-`docs/plan-maui.md` records that the app's memory has only ever been measured on a simulator,
-which runs on the Mac's RAM with no jetsam limits. The Android APK is the cheapest way to
-settle that: install it on a real phone and watch. If it is a problem, the fix is the entry
-flattening described in that plan — roughly 160 MB down to 60 MB.
+The app's memory on a phone with little of it. [plan-maui.md](plan-maui.md) records figures from
+a 12 GB Android phone and a 6 GB iPad, where it was comfortable. The Android APK is the cheapest
+way to try a 4 GB phone: install it and see whether it survives in the background. If it does
+not, the fix is the entry flattening described in that plan.
