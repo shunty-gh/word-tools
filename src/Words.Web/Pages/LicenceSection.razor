@@ -1,0 +1,10 @@
+<section class="licence">
+    <h2>@Licence.Source</h2>
+    <p>@Licence.Summary</p>
+    <pre>@Licence.Text</pre>
+</section>
+
+@code {
+    [Parameter, EditorRequired]
+    public required Licence Licence { get; set; }
+}

@@ -1,0 +1,291 @@
+/*
+    The app's palette (Words.Maui Colors.xaml), named by role. Colour carries no meaning on
+    its own: every distinction also reads as contrast, shape or words.
+*/
+:root {
+    color-scheme: light dark;
+    --paper: #f2f3f5;
+    --surface: #fff;
+    --ink: #14161a;
+    --muted: #5f6672;
+    --rule: #d6d9de;
+    --control: #7d8490;
+    --cell: #e7eaef;
+    --primary: #2a4b8d;
+    --on-primary: #fff;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #14161a;
+        --surface: #1c1f24;
+        --ink: #e9ebee;
+        --muted: #9aa1ac;
+        --rule: #2e333b;
+        --control: #747c89;
+        --cell: #2e343e;
+        --primary: #7ea6f0;
+        --on-primary: #14161a;
+    }
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.45 system-ui, sans-serif;
+}
+
+.site, main {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+.site {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1rem;
+    padding-top: .5rem;
+}
+
+.site nav { display: flex; gap: .25rem; }
+
+.site a, .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+}
+
+.site nav a { padding: 0 .5rem; }
+
+.site nav a.active {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.brand {
+    gap: .6rem;
+    color: var(--ink);
+    font-size: 1.25rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+main { padding-bottom: 2rem; }
+
+h1 { margin: .75rem 0 1rem; font-size: 1.4rem; line-height: 1.25; }
+h2 { margin: 0 0 .5rem; font-size: 1.2rem; line-height: 1.3; }
+
+/* Focused by script after navigation, for screen readers. It is not a control. */
+h1:focus { outline: none; }
+
+a { color: var(--primary); }
+
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.muted { color: var(--muted); }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+/* -- controls -- */
+
+button, select, input[type=text], input[type=search] {
+    min-height: 2.75rem;
+    border: 1px solid var(--control);
+    border-radius: 8px;
+    background: var(--surface);
+    color: inherit;
+    font: inherit;
+}
+
+button { padding: 0 1rem; cursor: pointer; }
+button:hover, .answers a:hover { background: var(--cell); }
+
+button.primary {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 700;
+}
+
+button.primary:hover { text-decoration: underline; }
+
+select { padding: 0 .5rem; }
+
+/* At least 16px, or iOS zooms the page on focus. */
+input[type=text], input[type=search] { width: 100%; padding: 0 .75rem; font-size: 1.25rem; }
+
+::placeholder { color: var(--muted); opacity: 1; }
+
+input[type=radio], input[type=checkbox] {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    accent-color: var(--primary);
+}
+
+.search { display: grid; gap: .75rem; }
+.search > * { min-width: 0; }
+
+.kinds { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: 0; padding: 0; border: 0; }
+
+.kinds label, .check {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: .6rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+
+/* Keeps the three buttons on one line of the narrowest phones. */
+@media (max-width: 23rem) {
+    .actions { gap: .4rem; }
+    .actions button { padding: 0 .6rem; }
+}
+
+.panel { border: 1px solid var(--rule); border-radius: 10px; background: var(--surface); }
+
+.options { display: grid; gap: .25rem; padding: .75rem 1rem; }
+
+.field { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; min-height: 3.25rem; }
+.field > label:first-child { min-width: 5rem; }
+
+/* Squares of the grid. Flat, because they show what was typed and cannot be pressed. */
+.cells { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.cell {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    background: var(--surface);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.cell.gap { background: var(--cell); }
+
+/* -- status -- */
+
+.status { display: flex; align-items: center; gap: .6rem; min-height: 3.25rem; margin: .25rem 0; }
+.status p { margin: 0; overflow-wrap: anywhere; }
+
+/* Only transform moves, so the browser can keep it turning while the page's thread is busy. */
+.spinner {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    border: 3px solid var(--control);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: turn 1s linear infinite;
+}
+
+@keyframes turn { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .spinner { animation-duration: 4s; }
+}
+
+/* Held back briefly, so it does not flash past on the searches that finish at once. */
+.stop { margin-left: auto; animation: appear 0s .3s both; }
+
+@keyframes appear { from { visibility: hidden; } to { visibility: visible; } }
+
+/* -- answers -- */
+
+.answers ul { margin: 0; padding: 0; list-style: none; }
+
+.answers li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .6rem;
+    padding: .4rem 1rem;
+}
+
+.answers li + li { border-top: 1px solid var(--rule); }
+
+/* Wraps rather than truncates: the answer is the whole point of the row. */
+.answer { flex: 1 1 8rem; min-width: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+
+.tag { font-size: .85rem; }
+
+/* One item, so that on a narrow screen both links move to the next line together. */
+.links { display: flex; gap: .6rem; margin-left: auto; }
+
+.answers a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0 .65rem;
+    border: 1px solid var(--control);
+    border-radius: 6px;
+    color: var(--ink);
+    font-size: .85rem;
+    text-decoration: none;
+}
+
+.empty { margin: 0; padding: 1.5rem 1rem; text-align: center; }
+
+/* -- adding a word -- */
+
+dialog {
+    width: min(26rem, calc(100vw - 2rem));
+    padding: 1.25rem;
+    border: 1px solid var(--control);
+    border-radius: 10px;
+    background: var(--surface);
+    color: inherit;
+}
+
+dialog::backdrop { background: rgb(0 0 0 / .45); }
+dialog p { margin: 0 0 .75rem; }
+
+.problem { min-height: 1.45em; margin: .4rem 0 .75rem; font-weight: 600; overflow-wrap: anywhere; }
+
+/* -- about -- */
+
+.licence { margin-top: 1.75rem; }
+.licences-intro { margin-top: 2rem; }
+
+.licence pre {
+    margin: 0;
+    color: var(--muted);
+    font: .8rem/1.45 ui-monospace, monospace;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* -- when everything has failed -- */
+
+#blazor-error-ui {
+    display: none;
+    position: fixed;
+    inset: auto 0 0;
+    padding: 1rem;
+    border-top: 2px solid var(--ink);
+    background: var(--surface);
+    font-weight: 600;
+}
