@@ -55,6 +55,11 @@ public sealed class PersonalLexiconSource(IPersonalWordStore store) : ILexiconSo
             return $"'{word}' has no letters, so it could never be an answer.";
         }
 
+        if (word.AsSpan().ContainsAny('\r', '\n'))
+        {
+            return "A word cannot contain a line break.";
+        }
+
         if (word.StartsWith('#'))
         {
             return "A word cannot start with '#'.";

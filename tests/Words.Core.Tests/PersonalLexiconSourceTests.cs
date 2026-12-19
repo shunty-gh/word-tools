@@ -64,6 +64,8 @@ public class PersonalLexiconSourceTests
     [InlineData("123", "no letters")]
     [InlineData("#tag", "start with '#'")]
     [InlineData("  #tag", "start with '#'")]
+    [InlineData("Red\nRum", "line break")]
+    [InlineData("Red\r\nRum", "line break")]
     [InlineData("Area;51", "end with ';'")]
     [InlineData("Area; 51 ", "end with ';'")]
     [InlineData("Area;\u00a051", "end with ';'")]
