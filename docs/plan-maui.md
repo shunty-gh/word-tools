@@ -20,8 +20,8 @@ workloads regardless. Splitting Android onto Linux would buy nothing until the p
 multi-targeting.
 
 **The anagram index has been reworked; the entries have not.** Retained memory is **160 MB**
-with both indexes built, down from 223 MB. The remaining 140 MB is the entries themselves.
-See "Memory" below for what that would take and what it would buy.
+with both indexes built, down from 223 MB. The remaining 140 MB was taken to be the entries
+themselves, but an iPad measurement puts that in doubt. See "Memory" below.
 
 **The web app runs the engine in the browser**, as WebAssembly
 ([ADR 0009](./adr/0009-web-app-runs-the-engine-in-the-browser.md)), so the mobile apps are not
@@ -138,7 +138,7 @@ rather than slow ones.
 
 ### What remains
 
-The entries themselves are still **140 MB**, which is 293 bytes each for an average of 11
+By the desktop figures the entries themselves are still **140 MB**, which is 293 bytes each for an average of 11
 characters of display form and 11 of search key. The cost is object overhead: each entry is
 a heap object holding two more. Flattened into shared `char[]` buffers with offsets, the
 same data is about **27 MB**, which would put the whole app near 60 MB.
@@ -152,11 +152,55 @@ that seam exists to keep a remote source possible ([ADR 0006](./adr/0006-lexicon
 
 **The case for flattening rests on the mobile apps and the web app together.** The web app
 holds the same entries in a browser tab, where the managed heap measured 95 MB in desktop
-Chrome ([ADR 0009](./adr/0009-web-app-runs-the-engine-in-the-browser.md)). Neither has been
-measured on a real phone.
+Chrome ([ADR 0009](./adr/0009-web-app-runs-the-engine-in-the-browser.md)). The Android app has
+been measured on a real phone and the iOS app on an iPad, below; the web app's memory has not
+been measured on either.
 
-**It cannot be settled on a simulator**, which runs on the Mac's RAM with no jetsam limits,
-and there is no physical device to test on.
+### Measured on devices
+
+Taken in August 2026 from Release builds, before the move to .NET 11 and the later changes to
+`AnagramComposer`. Treat them as a guide to scale, not as current baselines.
+
+**Galaxy S22 Ultra**, 12 GB, Android 16. Total PSS from `adb shell dumpsys meminfo`, which also
+counts the runtime, UI, mapped code and graphics, so it is not comparable with the retained
+figures above:
+
+| Stage | PSS |
+| --- | ---: |
+| Lexicon loaded, foreground | 258 MB |
+| After a pattern query | 271 MB |
+| After the first anagram | 306 MB |
+| After a second anagram | 324 MB |
+| Backgrounded | 277 MB |
+| After a `RUNNING_CRITICAL` trim | 274 MB |
+
+**iPad Pro 12.9-inch, 4th generation**, 6 GB, iPadOS 26.5.2. `phys_footprint`, which is what
+jetsam enforces, beside the managed heap, each read after a forced collection:
+
+| Stage | Footprint | Managed heap |
+| --- | ---: | ---: |
+| Launched, no lexicon | 22.5 MB | 0.8 MB |
+| After a pattern query | 148.5 MB | 78.4 MB |
+| After the first anagram | 190.1 MB | 95.0 MB |
+| After a second anagram | 194.7 MB | 95.3 MB |
+
+What they say:
+
+- **Neither device was under pressure**, and the phone's process survived being backgrounded.
+- **Android gets almost nothing back when it asks.** Its remaining option is to kill the
+  process, which costs the user a reload and an index rebuild. A 4 GB phone is where that is
+  likely, and is the main argument for flattening; none has been tried.
+- **The 140 MB for the entries is in doubt.** The iPad's whole managed heap was 95 MB with both
+  indexes built. Re-take the desktop figures by the same method before relying on the 27 MB
+  estimate, which was derived from it.
+- **Footprint grows faster than the heap**: the anagram index added 16.6 MB of heap but 41.6 MB
+  of footprint. A saving in the entries may therefore be worth more than its size suggests.
+
+**To repeat the iPad measurement**, the app has to record its own footprint: `task_info` with
+`TASK_VM_INFO` gives `phys_footprint`. Write it to a file and fetch that with `xcrun devicectl
+device copy from`, because the device log cannot be streamed to a Mac. `devicectl` wants the
+identifier from `devicectl list devices`, not the UDID that `xctrace` and provisioning use. A
+simulator or emulator cannot stand in, as both run on the Mac's RAM without a device's limits.
 
 ## Status
 
@@ -166,8 +210,10 @@ including the phrase `lets in` and the possessive `inlet's`; the mode switch dim
 inactive side; About renders both licences and navigates back.
 
 The first anagram of a session took 738 ms against the CLI's ~270 ms, because the lazy
-anagram index is built on first use in a Debug build. Worth re-checking in Release before
-treating it as a problem.
+anagram index is built on first use in a Debug build. It is not only a Debug cost: a Release
+build on a Galaxy S22 Ultra in August 2026 took 986 ms for the first `listen` and 13 ms for the
+next, nearly all of the difference being the index. Building it during `BeginLoading()` would
+hide that, at the price of every session paying for an index a crossword-only user never needs.
 
 **Personal words and query options are done**, and verified on screen: adding
 `quzzlewump` through the prompt, then searching for it, returns it. Options are behind a
@@ -229,7 +275,7 @@ Next, roughly in order:
 
 1. Drive the answer links on screen — Mac Catalyst, then an Android emulator on API 30 or
    later, which is where the `<queries>` element matters — and check the row at phone width.
-2. Measure on an iOS device, then decide on the flattened store. Android now has the same
-   question, and an emulator cannot answer it either — it runs on the Mac's RAM.
+2. Re-take the desktop memory figures by the method used on the iPad, then decide on the
+   flattened store. A 4 GB Android phone would be the telling device to try.
 3. Windows, if it is wanted, which needs a Windows runner and cannot be built on macOS.
 4. Possibly: merge a personal word into the loaded lexicon instead of reloading.

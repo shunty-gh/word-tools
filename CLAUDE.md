@@ -16,8 +16,9 @@ embedded into `Words.Core`.
 
 **The MAUI app works end to end**, see [docs/plan-maui.md](docs/plan-maui.md). It targets Mac
 Catalyst, iOS and Android, and has been driven and checked on screen on Mac Catalyst and an
-Android emulator: both query kinds, personal words and the About screen. What remains is a
-memory measurement on a physical device, and Windows if it is wanted.
+Android emulator: both query kinds, personal words and the About screen. Its memory has been
+measured on a physical phone and iPad; whether to flatten the entries is still undecided.
+Windows remains, if it is wanted.
 
 **The web app is live** at https://words.shunty.net, see
 [docs/plan-web.md](docs/plan-web.md). It runs the engine and the whole lexicon in the browser,
