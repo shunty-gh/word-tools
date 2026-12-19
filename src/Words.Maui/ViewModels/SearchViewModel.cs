@@ -237,9 +237,9 @@ public sealed partial class SearchViewModel : ObservableObject
             return;
         }
 
-        if (SearchKeys.From(word).Length == 0)
+        if (PersonalLexiconSource.ProblemWith(word) is { } problem)
         {
-            Status = $"'{word}' has no letters, so it could never be an answer.";
+            Status = problem;
             return;
         }
 

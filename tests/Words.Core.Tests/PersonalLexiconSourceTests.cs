@@ -60,6 +60,33 @@ public class PersonalLexiconSourceTests
         Assert.Equal(80, entry.Score);
     }
 
+    [Theory]
+    [InlineData("123", "no letters")]
+    [InlineData("#tag", "start with '#'")]
+    [InlineData("  #tag", "start with '#'")]
+    [InlineData("Red\nRum", "line break")]
+    [InlineData("Red\r\nRum", "line break")]
+    [InlineData("Area;51", "end with ';'")]
+    [InlineData("Area; 51 ", "end with ';'")]
+    [InlineData("Area;\u00a051", "end with ';'")]
+    public void ExplainsWhyAWordCannotBeAdded(string word, string expected) =>
+        Assert.Contains(expected, PersonalLexiconSource.ProblemWith(word), StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData("bletchley")]
+    [InlineData("Red Rum")]
+    [InlineData("C#")]
+    [InlineData("Area 51")]
+    [InlineData("stop;go")]
+    public async Task ReadsBackAnyWordItAccepts(string word)
+    {
+        Assert.Null(PersonalLexiconSource.ProblemWith(word));
+
+        var entry = Assert.Single(await LoadAsync(word));
+        Assert.Equal(word, entry.DisplayForm);
+        Assert.Equal(PersonalLexiconSource.DefaultScore, entry.Score);
+    }
+
     [Fact]
     public async Task TreatsTheFileAsOptional() =>
         Assert.Empty(await LoadAsync());
