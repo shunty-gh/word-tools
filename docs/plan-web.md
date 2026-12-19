@@ -7,8 +7,8 @@ engine in the browser; [UI.md](../UI.md) governs the interface.
 ## Status
 
 First version deployed on 2026-12-19, and live at <https://words.shunty.net>. Checked there in
-desktop Chrome, and by hand in Safari and in Brave on a Samsung Galaxy S22 Ultra over mobile
-data, where the couple of seconds it takes to load is acceptable.
+desktop Chrome, and by hand in Safari, in Firefox on a Mac, and in Brave and Chrome on a Samsung
+Galaxy S22 Ultra. Over mobile data the couple of seconds it takes to load is acceptable.
 
 ## Shape
 
@@ -47,7 +47,7 @@ repository needs no `CNAME` file.
 
 - The page freezes while the lexicon loads, and again on the first anagram search while the
   index is built. With the CPU throttled fourfold those took 2.2 s and 3.5 s.
-- Not tried in Firefox, on an iPhone, or on a slower phone.
+- Not tried on an iPhone or on a slower phone.
 - Personal words stay in one browser and go when its site data is cleared.
 - A personal word cannot be removed once added, short of clearing the site's data.
 - Building answers from a very long set of letters can run for minutes. The page stays
@@ -61,5 +61,5 @@ repository needs no `CNAME` file.
 
 ## Next
 
-1. Try it in Firefox and on an iPhone.
+1. Try it on an iPhone.
 2. Move loading to a Web Worker, if a slower phone shows it is needed.
