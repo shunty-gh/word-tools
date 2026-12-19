@@ -191,9 +191,12 @@ jobs:
     name: Android APK
     needs: version
     if: needs.version.outputs.android == 'true'
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -224,7 +227,7 @@ jobs:
           AndroidSigningStorePass: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
           set -euo pipefail
-          dotnet publish src/Words.Maui -f net10.0-android -c Release \
+          dotnet publish src/Words.Maui -f net11.0-android -c Release \
             -p:AndroidKeyStore=true \
             -p:AndroidSigningKeyStore="$RUNNER_TEMP/words.keystore" \
             -p:AndroidSigningKeyAlias='${{ secrets.ANDROID_KEY_ALIAS }}' \

@@ -40,13 +40,16 @@ jobs:
   # same workloads. Windows would need its own runner.
   maui:
     name: MAUI (${{ matrix.framework }})
-    runs-on: macos-latest
+    runs-on: xcode-27
     strategy:
       fail-fast: false
       matrix:
-        framework: [net10.0-maccatalyst, net10.0-ios, net10.0-android]
+        framework: [net11.0-maccatalyst, net11.0-ios, net11.0-android]
     steps:
       - uses: actions/checkout@v7
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_27.3.app/Contents/Developer
 
       - uses: actions/setup-dotnet@v6
         with:
@@ -60,7 +63,7 @@ jobs:
       # every framework the project lists whichever one is being built: a Mac Catalyst build
       # still evaluates the iOS target and demands the iOS workload. Narrowing the project
       # with -p:TargetFrameworks would fix that and cannot be used — a global property
-      # reaches referenced projects too, and Words.Core is net10.0.
+      # reaches referenced projects too, and Words.Core is net11.0.
       - name: Install workloads
         run: dotnet workload restore src/Words.Maui/Words.Maui.csproj
 

@@ -28,7 +28,7 @@ That leaves mobile as the only memory-constrained target, and weakens the WebAss
 rationale in [ADR 0002](./adr/0002-streaming-query-results.md) — though streaming still earns
 its place through early exit and cancellation.
 
-**No workload install was needed.** Mac Catalyst builds with the .NET 10 SDK as it stands.
+**No workload install was needed.** Mac Catalyst builds with the .NET 11 SDK as it stands.
 
 ## Structure
 

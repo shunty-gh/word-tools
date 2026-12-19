@@ -37,7 +37,7 @@ set -euo pipefail
 version="${1:-}"
 profile="${NOTARY_PROFILE:-words-notary}"
 project="src/Words.Maui"
-framework="net10.0-maccatalyst"
+framework="net11.0-maccatalyst"
 outdir="publish/maccatalyst"
 
 fail() { echo "error: $*" >&2; exit 1; }
