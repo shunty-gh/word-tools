@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using Words.Core;
 using Words.Web.Services;
 
@@ -93,10 +94,14 @@ public sealed class SearchSession(
             status = LoadFailedStatus;
         }
 
-        // A search or an added word may have claimed the status line meanwhile.
-        if (_running is null && Status == LoadingStatus)
+        if (_running is null)
         {
-            Status = status;
+            // Something else may have claimed the status line meanwhile.
+            if (Status == LoadingStatus)
+            {
+                Status = status;
+            }
+
             IsBusy = false;
             Changed?.Invoke();
         }
@@ -116,8 +121,7 @@ public sealed class SearchSession(
     }
 
     /// <summary>
-    /// Adds a word to the personal list and discards the loaded lexicon, so the next search
-    /// finds it.
+    /// Adds a word to the personal list, where the next search finds it.
     /// </summary>
     /// <returns>What was wrong with the word, or null when it was added.</returns>
     public async Task<string?> AddWordAsync(string? displayForm)
@@ -140,6 +144,12 @@ public sealed class SearchSession(
             return "A word cannot start with '#'.";
         }
 
+        // And this gives a score, which would be cut off the word.
+        if (int.TryParse(word.AsSpan(word.LastIndexOf(';') + 1), CultureInfo.InvariantCulture, out _))
+        {
+            return "A word cannot end with ';' and a number.";
+        }
+
         try
         {
             await personalWords.AddAsync(word);
@@ -148,8 +158,6 @@ public sealed class SearchSession(
         {
             return $"'{word}' was not saved. This browser's storage is full or turned off.";
         }
-
-        lexicon.Invalidate();
 
         // A running search still owns the status line and will report its own outcome.
         if (_running is null)
@@ -212,6 +220,9 @@ public sealed class SearchSession(
 
             Report(running, "Searching…");
             await pacing.PaintAsync();
+
+            // The first pattern query builds an index before it looks at the token.
+            running.Token.ThrowIfCancellationRequested();
 
             var (found, total) = await CollectAsync(matches, running);
 

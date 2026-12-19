@@ -17,35 +17,28 @@ public sealed class StoredPersonalWords(IBrowserStorage storage) : IPersonalWord
     /// Every stored line, or none when storage is unavailable: the built-in list is still
     /// worth searching, and <see cref="AddAsync"/> is where the problem gets reported.
     /// </summary>
-    public ValueTask<IReadOnlyList<string>> ReadLinesAsync(CancellationToken cancellationToken = default)
+    public ValueTask<IReadOnlyList<string>> ReadLinesAsync(CancellationToken cancellationToken = default) =>
+        new(Lines(Snapshot()));
+
+    /// <summary>The whole list as stored, or null when storage is unavailable.</summary>
+    public string? Snapshot()
     {
         try
         {
-            return new(Lines(storage.Read(Key)));
+            return storage.Read(Key) ?? string.Empty;
         }
         catch (StorageException)
         {
-            return new(Array.Empty<string>());
+            return null;
         }
     }
 
     /// <exception cref="StorageException">The word could not be kept.</exception>
-    public ValueTask AddAsync(string displayForm, CancellationToken cancellationToken = default)
+    public async ValueTask AddAsync(string displayForm, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(displayForm);
 
-        // Always from what is stored now, never from a copy held here: another tab may have
-        // added words since this one loaded. A failed read must stop the write, or the new
-        // word would replace the list it could not see.
-        var stored = storage.Read(Key) ?? string.Empty;
-
-        if (stored.Length > 0 && !stored.EndsWith('\n'))
-        {
-            stored += "\n";
-        }
-
-        storage.Write(Key, stored + displayForm.Trim() + "\n");
-        return ValueTask.CompletedTask;
+        await storage.AppendLineAsync(Key, displayForm.Trim());
     }
 
     private static string[] Lines(string? stored) =>

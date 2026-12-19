@@ -9,6 +9,13 @@ public interface IBrowserStorage
 
     /// <exception cref="StorageException">The browser refused access, or has no room.</exception>
     void Write(string key, string value);
+
+    /// <summary>
+    /// Adds a line to the end of the stored text. Safe against another tab doing the same at
+    /// the same moment, which reading and then writing would not be.
+    /// </summary>
+    /// <exception cref="StorageException">The browser refused access, or has no room.</exception>
+    Task AppendLineAsync(string key, string line);
 }
 
 /// <summary>The browser would not read or keep something.</summary>

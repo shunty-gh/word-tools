@@ -25,6 +25,16 @@ internal sealed class FakeStorage : IBrowserStorage
 
         Values[key] = value;
     }
+
+    /// <summary>As <c>appendLine</c> in browser.js does.</summary>
+    public Task AppendLineAsync(string key, string line)
+    {
+        var stored = Read(key) ?? string.Empty;
+        var gap = stored.Length == 0 || stored.EndsWith('\n') ? string.Empty : "\n";
+        Write(key, $"{stored}{gap}{line}\n");
+
+        return Task.CompletedTask;
+    }
 }
 
 /// <summary>A browser that always has time, unless a test makes it wait.</summary>

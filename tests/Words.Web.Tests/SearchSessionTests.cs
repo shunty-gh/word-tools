@@ -1,5 +1,6 @@
 using Words.Core;
 using Words.Web.Search;
+using Words.Web.Services;
 
 namespace Words.Web.Tests;
 
@@ -292,10 +293,83 @@ public class SearchSessionTests
         Assert.Equal(2, harness.Source.Loads);
     }
 
+    [Fact]
+    public async Task FindsAWordAddedInAnotherTab()
+    {
+        var harness = new Harness("cat");
+        await SearchAsync(harness.Session, "z.x");
+        Assert.Empty(harness.Answers);
+
+        await new StoredPersonalWords(harness.Storage).AddAsync("zyx");
+        await SearchAsync(harness.Session, "z.x");
+        Assert.Equal(["zyx"], harness.Answers);
+
+        await SearchAsync(harness.Session, "z.x");
+        Assert.Equal(2, harness.Source.Loads);
+    }
+
+    [Fact]
+    public async Task KeepsLoadedWordsWhenStorageIsLaterRefused()
+    {
+        var harness = new Harness("cat");
+        await harness.Words.AddAsync("zyx");
+        await harness.Session.StartAsync();
+
+        harness.Storage.RefusesReads = true;
+        await SearchAsync(harness.Session, "z.x");
+
+        Assert.Equal(["zyx"], harness.Answers);
+        Assert.Equal(1, harness.Source.Loads);
+    }
+
+    [Fact]
+    public async Task AllowsASemicolonThatIsNotAScore()
+    {
+        var harness = new Harness("cat");
+
+        Assert.Null(await harness.Session.AddWordAsync("stop;go"));
+    }
+
+    [Fact]
+    public async Task StopsLookingBusyWhenAnEngineCouldNotBeSavedDuringTheLoad()
+    {
+        var harness = new Harness("cat");
+        harness.Storage.RefusesWrites = true;
+        var gate = new TaskCompletionSource();
+        harness.Pacing.Paint = () => gate.Task;
+
+        var loading = harness.Session.StartAsync();
+        harness.Session.ChooseLookupEngine("Bing");
+        gate.SetResult();
+        await loading;
+
+        Assert.False(harness.Session.IsBusy);
+        Assert.Contains("was not saved", harness.Session.Status, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task DoesNotStartASearchStoppedBeforeItBegan()
+    {
+        var harness = new Harness("cat");
+        await harness.Session.StartAsync();
+        var gate = new TaskCompletionSource();
+        harness.Pacing.Paint = () => gate.Task;
+
+        var search = SearchAsync(harness.Session, "c.t");
+        harness.Session.Stop();
+        gate.SetResult();
+        await search;
+
+        Assert.Equal(0, harness.Session.FoundSoFar);
+        Assert.Equal("Cancelled.", harness.Session.Status);
+    }
+
     [Theory]
     [InlineData("", "Type a word or phrase to add.")]
     [InlineData("123", "'123' has no letters, so it could never be an answer.")]
     [InlineData("#tag", "A word cannot start with '#'.")]
+    [InlineData("Area;51", "A word cannot end with ';' and a number.")]
+    [InlineData("Area; 51", "A word cannot end with ';' and a number.")]
     public async Task RefusesWhatCouldNeverBeAnAnswer(string word, string expected)
     {
         var harness = new Harness("cat");

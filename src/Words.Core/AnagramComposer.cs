@@ -93,6 +93,11 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
             yield break;
         }
 
+        if (remaining < options.MinComponentLength)
+        {
+            yield break;
+        }
+
         var lowest = LowestLetter(counts);
 
         foreach (var candidate in SubMultisetsContaining(counts, lowest, options.MinComponentLength))
@@ -102,6 +107,11 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
             if (++_tried % PauseInterval == 0)
             {
                 yield return null;
+            }
+
+            if (candidate is null)
+            {
+                continue;
             }
 
             var rest = remaining - candidate.Length;
@@ -138,14 +148,15 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
 
     /// <summary>
     /// Every sub-multiset of <paramref name="counts"/> that includes at least one
-    /// <paramref name="mustInclude"/>, as canonical forms.
+    /// <paramref name="mustInclude"/>, as canonical forms, with a null for each one shorter
+    /// than <paramref name="minSize"/> so that a long run of those can be paused too.
     /// </summary>
     /// <remarks>
     /// Lazy, because a long rack has millions and building them all first would hold the
     /// caller up for as long as it takes. Counts up like an odometer, last letter fastest.
     /// </remarks>
     /// <param name="mustInclude">The lowest letter present in <paramref name="counts"/>.</param>
-    private static IEnumerable<string> SubMultisetsContaining(int[] counts, int mustInclude, int minSize)
+    private static IEnumerable<string?> SubMultisetsContaining(int[] counts, int mustInclude, int minSize)
     {
         // Copied because the caller changes the counts between one candidate and the next.
         var available = (int[])counts.Clone();
@@ -155,10 +166,7 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
 
         while (true)
         {
-            if (length >= minSize)
-            {
-                yield return CanonicalForm(taken, length);
-            }
+            yield return length >= minSize ? CanonicalForm(taken, length) : null;
 
             var letter = available.Length - 1;
 

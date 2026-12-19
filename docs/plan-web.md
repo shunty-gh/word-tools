@@ -6,8 +6,8 @@ engine in the browser; [UI.md](../UI.md) governs the interface.
 
 ## Status
 
-First version in progress on a branch. Nothing has been deployed by the workflow yet, and the
-hosting setup below is unfinished.
+First version deployed on 2026-12-19, and live at <https://words.shunty.net>. Checked there in
+desktop Chrome only.
 
 ## Shape
 
@@ -36,12 +36,11 @@ someone else publish a site on it.
 4. **Enforce HTTPS** on the same settings page. It may take up to 24 hours to be offered,
    while DNS propagates and a certificate is issued.
 
-On 2026-12-19 steps 2 and 3 were done; 1 and 4 remain. Verify the domain soon: until then, if
-this repository ever stops using it, someone else can claim it while the DNS record stands.
+All four were done on 2026-12-19.
 
 The deploy job fails unless Pages is enabled with GitHub Actions as its source; fix the setting
-and re-run it. An Actions deployment takes its domain from the settings and ignores any `CNAME`
-file, so the one in the root of `main`, left by an earlier setting, can be deleted.
+and re-run it. An Actions deployment takes its domain from the settings, so the
+repository needs no `CNAME` file.
 
 ## Known limits
 
@@ -61,6 +60,5 @@ file, so the one in the root of `main`, left by an earlier setting, can be delet
 
 ## Next
 
-1. Finish the hosting setup, deploy, and check the live site, including a deep link.
-2. Try it on a real phone, and in Safari and Firefox.
-3. Move loading to a Web Worker, if the phone shows it is needed.
+1. Try it on a real phone, and in Safari and Firefox.
+2. Move loading to a Web Worker, if the phone shows it is needed.

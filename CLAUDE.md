@@ -19,8 +19,9 @@ Catalyst, iOS and Android, and has been driven and checked on screen on Mac Cata
 Android emulator: both query kinds, personal words and the About screen. What remains is a
 memory measurement on a physical device, and Windows if it is wanted.
 
-**The web app is in progress**, see [docs/plan-web.md](docs/plan-web.md). It runs the engine
-and the whole lexicon in the browser, as static files meant for GitHub Pages
+**The web app is live** at https://words.shunty.net, see
+[docs/plan-web.md](docs/plan-web.md). It runs the engine and the whole lexicon in the browser,
+as static files on GitHub Pages
 ([ADR 0009](docs/adr/0009-web-app-runs-the-engine-in-the-browser.md)).
 
 ## Commands

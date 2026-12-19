@@ -6,7 +6,7 @@ One engine answers letter-shaped questions about a fixed body of English words. 
 ends share it: the command line, a MAUI app (macOS, iOS, Android) and a web app.
 
 > **Status: the command line is complete** and the MAUI app works end to end. The web app is
-> in progress. See the plans for the [command line](docs/plan-cli.md),
+> live at <https://words.shunty.net>. See the plans for the [command line](docs/plan-cli.md),
 > [MAUI app](docs/plan-maui.md) and [web app](docs/plan-web.md).
 
 ## What it does
@@ -170,8 +170,7 @@ configured — and the Mac Catalyst package is a local script. Both are set up i
 [docs/releasing-the-apps.md](docs/releasing-the-apps.md). Neither is in a store yet.
 
 The web app is not part of a release. The [Pages workflow](.github/workflows/pages.yml)
-deploys it on every push to `main`, once the hosting in [docs/plan-web.md](docs/plan-web.md)
-is set up.
+deploys it on every push to `main`; [docs/plan-web.md](docs/plan-web.md) covers the hosting.
 
 ## The lexicon
 

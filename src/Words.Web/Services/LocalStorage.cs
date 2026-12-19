@@ -3,11 +3,7 @@ using Microsoft.JSInterop;
 namespace Words.Web.Services;
 
 /// <summary>The browser's <c>localStorage</c>.</summary>
-/// <remarks>
-/// Synchronous on purpose. A caller that reads, changes and writes back without awaiting
-/// leaves no point at which another search or dialog in this tab could interleave.
-/// </remarks>
-public sealed class LocalStorage(IJSRuntime js) : IBrowserStorage
+public sealed class LocalStorage(IJSRuntime js, BrowserModule browser) : IBrowserStorage
 {
     private readonly IJSInProcessRuntime _js = (IJSInProcessRuntime)js;
 
@@ -28,6 +24,18 @@ public sealed class LocalStorage(IJSRuntime js) : IBrowserStorage
         try
         {
             _js.InvokeVoid("localStorage.setItem", key, value);
+        }
+        catch (JSException error)
+        {
+            throw new StorageException("The browser's storage could not be written.", error);
+        }
+    }
+
+    public async Task AppendLineAsync(string key, string line)
+    {
+        try
+        {
+            await browser.AppendLineAsync(key, line);
         }
         catch (JSException error)
         {
