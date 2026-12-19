@@ -5,8 +5,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## What this is
 
 A crossword and anagram solver. A shared engine answers letter-shaped questions about a
-fixed body of English words; the CLI is the first front end, with MAUI (macOS, Windows,
-Android, iOS) and a web app planned against the same engine.
+fixed body of English words, and three front ends share it: the CLI, a MAUI app and a
+Blazor WebAssembly web app.
 
 Work is phased and the plan is [docs/plan-cli.md](docs/plan-cli.md). **All eight phases are
 complete.** The CLI is feature-complete (`pattern`, `anagram`, `add`, `lexicon`, `licence`),
@@ -18,6 +18,10 @@ embedded into `Words.Core`.
 Catalyst, iOS and Android, and has been driven and checked on screen on Mac Catalyst and an
 Android emulator: both query kinds, personal words and the About screen. What remains is a
 memory measurement on a physical device, and Windows if it is wanted.
+
+**The web app is in progress**, see [docs/plan-web.md](docs/plan-web.md). It runs the engine
+and the whole lexicon in the browser, as static files meant for GitHub Pages
+([ADR 0009](docs/adr/0009-web-app-runs-the-engine-in-the-browser.md)).
 
 ## Commands
 
@@ -41,6 +45,10 @@ dotnet run --project src/Words.Cli -- pattern "A?????R?E?T"     # note the quote
 # which is what .github/workflows/release.yml exists for.
 dotnet publish src/Words.Cli -c Release -r osx-arm64 -o out    # single self-contained binary
 dotnet pack src/Words.Cli -c Release -o nupkg                  # dotnet tool package
+
+# Web app. Trimming happens only on publish, so check a publish before trusting a change.
+dotnet run --project src/Words.Web
+dotnet publish src/Words.Web -c Release -o publish/web         # the site is publish/web/wwwroot
 
 # Benchmarks. Baselines are recorded in docs/plan-cli.md — compare against them.
 dotnet run -c Release --project tests/Words.Core.Benchmarks -- --filter "*QueryBenchmarks*"
@@ -131,6 +139,10 @@ must be passed on every `InvokeAsync` path, not just the help one.
 lowest letter still unused (`AnagramComposer`). Removing that rule silently doubles or
 triples the results with reorderings of answers already found.
 
+**The nulls `AnagramComposer` yields are pauses, not answers.** `WordEngine` gives way on each
+and drops it. Without them a long rack with few answers freezes the web app, Stop button
+included, because control only comes back when an answer is found.
+
 **Limiting happens before sorting, not after** (`MatchOrdering.Arrange` in `Words.Core`).
 Survivors are chosen by likelihood — fewest words, then the weakest word — and only then put
 into the requested display order. Applying a limit after an alphabetical sort would return
@@ -205,10 +217,23 @@ is skipped whenever no keystore secret is configured, so the release still works
 That is why `release` checks `needs.*.result` explicitly instead of relying on the default —
 a skipped dependency would otherwise skip the release too.
 
-**CI does not build the solution.** The Linux job builds `src/Words.Cli` and loops over
-`tests/*.Tests`, because the app cannot be built there; a separate macOS job builds it, one
-matrix leg per target framework. A new test project is picked up automatically; a new
-non-test project is not.
+**The web app must let the browser paint before it loads the lexicon.** Loading and the first
+anagram index are synchronous on the page's only thread, so a "loading" message set just
+before them never appears. `Task.Yield()` and `StateHasChanged()` do not guarantee a paint;
+wait for one, for example through `requestAnimationFrame`.
+
+**AOT for the web app fails when the SDK's path contains a space**, as it does under
+`~/Library/Application Support`. The app is deliberately interpreted, so this only matters if
+that is being reconsidered.
+
+**`404.html` on the deployed site is the app.** Pages cannot rewrite URLs, so `pages.yml`
+copies `index.html` over it and the app's router handles deep links. It is made after publish
+and is not in the source tree. This relies on `<base href="/">`.
+
+**CI does not build the solution.** The Linux job builds `src/Words.Cli`, publishes
+`src/Words.Web` and loops over `tests/*.Tests`, because the MAUI app cannot be built there; a
+separate macOS job builds that, one matrix leg per target framework. A new test project is
+picked up automatically; a new non-test project is not.
 
 **CI must install the MAUI workloads itself.** `setup-dotnet` lays down a fresh SDK from
 `global.json`, and the workloads preinstalled on the runner image belong to the *image's* SDK,

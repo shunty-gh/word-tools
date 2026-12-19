@@ -242,6 +242,24 @@ public class WordEngineCompositionTests
             }
         });
     }
+
+    [Fact]
+    public async Task GivesWayDuringALongStretchWithNoAnswers()
+    {
+        var engine = new WordEngine(await TestLexicon.OfAsync("cat"));
+        using var cancellation = new CancellationTokenSource();
+
+        await using var answers = engine.QueryAsync(
+            new AnagramQuery { Letters = "abcdefghijklmnopqrstuv", Compose = CompositionOptions.Default },
+            cancellation.Token).GetAsyncEnumerator(cancellation.Token);
+
+        // Returning at all, with millions of candidates untried, is what is being tested.
+        var first = answers.MoveNextAsync();
+        Assert.False(first.IsCompleted);
+
+        await cancellation.CancelAsync();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(async () => await first);
+    }
 }
 
 internal static class AsyncEnumerableTestExtensions

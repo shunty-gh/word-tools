@@ -1,0 +1,108 @@
+name: Pages
+
+# Publishes the web app to GitHub Pages. Every push to main deploys; it is not tied to the
+# v* tags that release the CLI and the apps. A dispatch from any other branch tests and
+# builds without deploying, which is the way to try a change to this file.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Deployments queue rather than cancel, so a half-finished one is never abandoned. Grouped by
+# branch so that a trial run elsewhere cannot displace a deployment waiting on main.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: |
+          for project in tests/*.Tests; do
+            echo "::group::$project"
+            dotnet test "$project"
+            echo "::endgroup::"
+          done
+
+  build:
+    name: web app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # No wasm-tools workload: without AOT all it adds is relinking the runtime, which saves
+      # about 50 KB of a 6 MB download and is not worth installing a toolchain on every run.
+      - name: Publish
+        run: dotnet publish src/Words.Web -c Release -o publish/web
+
+      # Pages has no rewrite rules, but serves 404.html for any path it does not recognise.
+      # Making that the app lets its own router handle a link to, say, /about.
+      - name: Serve the app for deep links
+        run: cp publish/web/wwwroot/index.html publish/web/wwwroot/404.html
+
+      # A publish can succeed and still be unusable, and the deployment would replace a
+      # working site with it. The assembly name normally carries a fingerprint, hence the glob.
+      - name: Check the site is complete
+        run: |
+          set -euo pipefail
+          site=publish/web/wwwroot
+          for file in index.html 404.html; do
+            if [ ! -s "$site/$file" ]; then
+              echo "::error::$file is missing or empty"
+              exit 1
+            fi
+          done
+          for name in Words.Core Words.Web dotnet.native; do
+            if [ -z "$(find "$site/_framework" -name "$name*.wasm" -size +0 -print -quit)" ]; then
+              echo "::error::$name is missing from _framework"
+              exit 1
+            fi
+          done
+          # Fingerprinted names that work under `dotnet run` can be missing on a static host.
+          # Links first, then the scripts the import map points at.
+          {
+            grep -oE '(href|src)="[^"]+"' "$site/index.html" | cut -d'"' -f2
+            grep -oE '": "\./[^"]+"' "$site/index.html" | cut -d'"' -f3
+          } | grep -vE '^([a-z]+:|//|#)' | while read -r path; do
+              if [ ! -e "$site/${path#/}" ]; then
+                echo "::error::index.html refers to $path, which was not published"
+                exit 1
+              fi
+            done
+
+      # Leaves out anything whose name starts with a dot. _framework is kept, and no
+      # .nojekyll is needed because a site deployed from an artefact never meets Jekyll.
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: publish/web/wwwroot
+
+  deploy:
+    name: deploy
+    needs: [test, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # to create the deployment
+      id-token: write # to prove to Pages that it came from this workflow
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

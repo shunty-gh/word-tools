@@ -1,0 +1,204 @@
+@page "/"
+@implements IDisposable
+@inject SearchSession Session
+@inject BrowserModule Browser
+
+<PageTitle>Words – crossword and anagram solver</PageTitle>
+
+<h1>Crossword and anagram solver</h1>
+
+<form class="search" @onsubmit="Session.SearchAsync">
+
+    <fieldset class="kinds">
+        <legend class="visually-hidden">What to solve</legend>
+        <label><input type="radio" name="kind" checked="@(!Session.IsAnagram)" @onchange="() => Session.IsAnagram = false" /> Crossword</label>
+        <label><input type="radio" name="kind" checked="@Session.IsAnagram" @onchange="() => Session.IsAnagram = true" /> Anagram</label>
+    </fieldset>
+
+    @* Correction and capitalisation off: browsers otherwise rewrite a typed "..." or a
+       half-finished word, and the field should show what was typed. *@
+    <label class="visually-hidden" for="query">@(Session.IsAnagram ? "Letters" : "Pattern")</label>
+    <input id="query" class="query" type="search" enterkeyhint="search"
+           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+           placeholder="@Placeholder"
+           aria-describedby="status" aria-invalid="@(Session.IsQueryInvalid ? "true" : null)"
+           @bind="Session.Query" @bind:event="oninput" />
+
+    @* Shows how long the answer will be, which otherwise has to be counted by eye. *@
+    @if (LetterCell.Read(Session.Query) is { Count: > 0 } cells)
+    {
+        <div class="cells" role="img" aria-label="@(cells.Count == 1 ? "1 letter" : $"{cells.Count} letters")">
+            @foreach (var cell in cells)
+            {
+                <span class="@(cell.IsKnown ? "cell" : "cell gap")">@cell.Letter</span>
+            }
+        </div>
+    }
+
+    @if (Session.IsAnagram)
+    {
+        <label class="check"><input type="checkbox" @bind="Session.Compose" /> Build answers from several words</label>
+    }
+
+    <div class="actions">
+        <button type="submit" class="primary" @ref="_searchButton">Search</button>
+        <button type="button" @onclick="OpenAddWordAsync">Add word</button>
+        <button type="button" aria-expanded="@(Session.ShowOptions ? "true" : "false")" aria-controls="options"
+                @onclick="() => Session.ShowOptions = !Session.ShowOptions">
+            Options <span aria-hidden="true">@(Session.ShowOptions ? "▲" : "▼")</span>
+        </button>
+    </div>
+
+    <div id="options" class="panel options" hidden="@(!Session.ShowOptions)">
+        <div class="field">
+            <label for="order">Order</label>
+            <select id="order" @bind="Session.Sort">
+                <option value="@SortOrder.Alpha">Alphabetical</option>
+                <option value="@SortOrder.Score">Most likely</option>
+                <option value="@SortOrder.Length">Shortest</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label for="engine">Look up</label>
+            <select id="engine" value="@Session.LookupEngine.Name"
+                    @onchange="e => Session.ChooseLookupEngine(e.Value?.ToString())">
+                @foreach (var engine in WebSearchEngines.All)
+                {
+                    <option value="@engine.Name">@engine.Name</option>
+                }
+            </select>
+        </div>
+
+        <label class="check"><input type="checkbox" @bind="Session.OnlyMyWords" /> Only words I added</label>
+        <label class="check"><input type="checkbox" @bind="Session.SingleWordsOnly" /> Single words only</label>
+        <label class="check"><input type="checkbox" @bind="Session.IncludeRacy" /> Include rude words</label>
+
+        @* Only meaningful while composing, so only shown then. *@
+        @if (Session.IsAnagram && Session.Compose)
+        {
+            <div class="field">
+                <label for="components">Build from</label>
+                <select id="components" @bind="Session.MaxComponents">
+                    <option value="2">2 words</option>
+                    <option value="3">3 words</option>
+                </select>
+                <label for="shortest">of</label>
+                <select id="shortest" aria-label="Shortest word" @bind="Session.MinComponentLength">
+                    <option value="2">2 letters</option>
+                    <option value="3">3 letters</option>
+                    <option value="4">4 letters</option>
+                </select>
+                <span>or more</span>
+            </div>
+        }
+    </div>
+</form>
+
+<div class="status">
+    @if (Session.IsBusy)
+    {
+        <span class="spinner" aria-hidden="true"></span>
+    }
+    <p id="status" role="status">@Session.Status</p>
+
+    @* Outside the live region, so a screen reader is not read a running count. *@
+    @if (Session.CanStop)
+    {
+        @if (Session.FoundSoFar > 0)
+        {
+            <span class="muted">@Session.FoundSoFar.ToString("N0") so far</span>
+        }
+        <button type="button" class="stop" @onclick="StopAsync">Stop</button>
+    }
+</div>
+
+<section class="panel answers" aria-label="Answers">
+    @if (Session.Answers.Count == 0)
+    {
+        <p class="muted empty">Answers appear here.</p>
+    }
+    else
+    {
+        <ul>
+            @foreach (var row in Session.Answers)
+            {
+                <li>
+                    <span class="answer">@row.Answer</span>
+                    @if (row.Tag.Length > 0)
+                    {
+                        <span class="muted tag">@row.Tag</span>
+                    }
+                    @if (row.CanLookUp)
+                    {
+                        <span class="links">
+                            <a target="_blank" rel="noopener noreferrer" aria-label="Define @row.Answer"
+                               href="@Link(LookupKind.Definition, row)">Define</a>
+                            <a target="_blank" rel="noopener noreferrer" aria-label="Synonyms for @row.Answer"
+                               href="@Link(LookupKind.Synonyms, row)">Synonyms</a>
+                        </span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+<dialog @ref="_dialog" aria-labelledby="add-title">
+    <form @onsubmit="AddWordAsync">
+        <h2 id="add-title">Add a word</h2>
+        <p id="add-help">Words you add are searched alongside the built-in lists. They are kept in this browser only.</p>
+        <input type="text" aria-labelledby="add-title" aria-describedby="add-help add-problem" placeholder="A word or phrase"
+               autocomplete="off" autocapitalize="off" autofocus
+               aria-invalid="@(_problem is null ? null : "true")"
+               @bind="_newWord" @bind:event="oninput" />
+        <p id="add-problem" class="problem" role="alert">@_problem</p>
+        <div class="actions">
+            <button type="submit" class="primary">Add</button>
+            <button type="button" @onclick="() => Browser.CloseDialogAsync(_dialog)">Cancel</button>
+        </div>
+    </form>
+</dialog>
+
+@code {
+    private ElementReference _searchButton;
+    private ElementReference _dialog;
+    private string _newWord = string.Empty;
+    private string? _problem;
+
+    private string Placeholder => Session.IsAnagram
+        ? "Your letters, with . for a blank"
+        : "Letters and gaps, like A..D";
+
+    protected override void OnInitialized() => Session.Changed += StateHasChanged;
+
+    public void Dispose() => Session.Changed -= StateHasChanged;
+
+    private string Link(LookupKind kind, AnswerRow row) =>
+        Session.LookupEngine.UrlFor(kind, row.Answer).AbsoluteUri;
+
+    private async Task StopAsync()
+    {
+        Session.Stop();
+
+        // The button is about to go, and would take the keyboard focus with it.
+        await _searchButton.FocusAsync(preventScroll: true);
+    }
+
+    private async Task OpenAddWordAsync()
+    {
+        _newWord = string.Empty;
+        _problem = null;
+        await Browser.OpenDialogAsync(_dialog);
+    }
+
+    private async Task AddWordAsync()
+    {
+        _problem = await Session.AddWordAsync(_newWord);
+
+        if (_problem is null)
+        {
+            await Browser.CloseDialogAsync(_dialog);
+        }
+    }
+}

@@ -21,6 +21,9 @@ chunked yield is not an optimisation and should not be removed as one.
 
 ## Update: the web app is API-backed
 
+> Superseded by [ADR 0009](./0009-web-app-runs-the-engine-in-the-browser.md): the web app runs
+> the engine in WebAssembly after all, so the chunked yield matters for both reasons.
+
 The planned web front end calls a service rather than running the engine in WebAssembly, so
 the single-threaded-host argument above no longer applies to it. The decision stands on its
 original grounds — a composition can produce thousands of matches from a search the user may

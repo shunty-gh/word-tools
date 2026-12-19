@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk.BlazorWebAssembly">
+
+  <!--
+    Interpreted rather than AOT-compiled: AOT nearly doubles the download, and the waits it
+    would shorten are already under a second on a desktop.
+  -->
+  <PropertyGroup>
+    <RootNamespace>Words.Web</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+    <StaticWebAssetSpaFallbackEnabled>true</StaticWebAssetSpaFallbackEnabled>
+  </PropertyGroup>
+
+  <!--
+    A static host caches by address, so a changed script needs a new one to stay in step with
+    the code that calls it. Not stylesheets: they are renamed but index.html is not rewritten.
+  -->
+  <ItemGroup>
+    <StaticWebAssetFingerprintPattern Include="Script" Pattern="*.js" Expression="#[.{fingerprint}]!" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Gateway" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Words.Core/Words.Core.csproj" />
+  </ItemGroup>
+
+</Project>

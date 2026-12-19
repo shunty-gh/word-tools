@@ -1,0 +1,18 @@
+@page "/about"
+
+<PageTitle>About – Words</PageTitle>
+
+<h1>About Words</h1>
+<p>A crossword and anagram solver for British puzzles.</p>
+<p class="muted">Version @BuildVersion.Current</p>
+
+@* Not decoration: Apache 2.0 wants a copy of the licence to reach whoever the program does,
+   and both word lists require their notice to accompany anything distributed. *@
+<LicenceSection Licence="Licences.Program" />
+
+<p class="muted licences-intro">The word lists bundled with this site are used under the following terms.</p>
+
+@foreach (var licence in Licences.WordLists)
+{
+    <LicenceSection Licence="licence" />
+}
