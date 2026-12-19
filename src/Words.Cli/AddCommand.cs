@@ -48,9 +48,10 @@ internal static class AddCommand
     {
         var displayForm = entry.Trim();
 
-        if (SearchKeys.From(displayForm).Length == 0)
+        if (PersonalLexiconSource.ProblemWith(displayForm) is { } problem)
         {
-            Console.Error.WriteLine($"words: '{entry}' has no letters, so it could never be an answer.");
+            var hint = problem == PersonalLexiconSource.EndsWithScore ? " Use --score to rank it." : string.Empty;
+            Console.Error.WriteLine($"words: {problem}{hint}");
             return ExitCodes.BadRequest;
         }
 

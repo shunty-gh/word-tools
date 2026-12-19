@@ -15,6 +15,9 @@ public sealed class PersonalLexiconSource(IPersonalWordStore store) : ILexiconSo
     /// <summary>Score given to a personal entry that does not state one.</summary>
     public const int DefaultScore = 90;
 
+    /// <summary>Said of a word whose ending would be read back as its score.</summary>
+    public const string EndsWithScore = "A word cannot end with ';' and a number.";
+
     private readonly IPersonalWordStore _store = store ?? throw new ArgumentNullException(nameof(store));
 
     public string Name => "personal";
@@ -66,7 +69,7 @@ public sealed class PersonalLexiconSource(IPersonalWordStore store) : ILexiconSo
         }
 
         return TryReadScore(word, out _, out _)
-            ? "A word cannot end with ';' and a number."
+            ? EndsWithScore
             : null;
     }
 
