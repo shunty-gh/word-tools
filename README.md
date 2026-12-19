@@ -127,7 +127,7 @@ dotnet publish src/Words.Cli -c Release -r osx-arm64 -o out   # or linux-x64, wi
 
 ```bash
 dotnet pack src/Words.Cli -c Release -o nupkg
-dotnet tool install -g --add-source ./nupkg Shunty.Words
+dotnet tool install -g --source ./nupkg Shunty.Words
 words pattern RED.ERRING
 ```
 
