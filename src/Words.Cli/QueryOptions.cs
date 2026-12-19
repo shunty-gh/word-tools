@@ -50,6 +50,11 @@ internal sealed class QueryOptions
         Description = "Include entries the word list flagged as potentially racy.",
     };
 
+    public Option<bool> SingleWord { get; } = new("--single-word")
+    {
+        Description = "Only show single words, not phrases.",
+    };
+
     public void AddTo(Command command)
     {
         ArgumentNullException.ThrowIfNull(command);
@@ -59,6 +64,7 @@ internal sealed class QueryOptions
         command.Options.Add(Sort);
         command.Options.Add(Source);
         command.Options.Add(IncludeRacy);
+        command.Options.Add(SingleWord);
     }
 
     /// <param name="defaultLimit">
@@ -83,6 +89,7 @@ internal sealed class QueryOptions
             {
                 Sources = sources.Length == 0 ? Sources.All : sources.Aggregate(Sources.None, (all, s) => all | s),
                 IncludeRacy = parseResult.GetValue(IncludeRacy),
+                Kinds = parseResult.GetValue(SingleWord) ? EntryKinds.SingleWord : EntryKinds.All,
             },
             parseResult.GetValue(Json),
             limit,

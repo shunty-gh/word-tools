@@ -83,6 +83,11 @@
                 </HorizontalStackLayout>
 
                 <HorizontalStackLayout Spacing="12">
+                    <Switch IsToggled="{Binding SingleWordsOnly}" VerticalOptions="Center" />
+                    <Label Text="Single words only" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+
+                <HorizontalStackLayout Spacing="12">
                     <Switch IsToggled="{Binding IncludeRacy}" VerticalOptions="Center" />
                     <Label Text="Include rude words" VerticalOptions="Center" />
                 </HorizontalStackLayout>
