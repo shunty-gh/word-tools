@@ -298,9 +298,12 @@ jobs:
           cat > notes.md <<'NOTES'
           Self-contained binaries — no .NET runtime needed. Unpack and run `words`.
 
-          Or install it as a .NET global tool:
+          Or, with the .NET 11 SDK, install it as a global tool. It is not on NuGet, so download the
+          `.nupkg` below and run this from the folder it is in:
 
-              dotnet tool install -g Shunty.Words
+              dotnet tool install -g Shunty.Words --source .
+
+          To upgrade an earlier version, use `update` in place of `install`.
 
           The program is licensed under Apache 2.0. The bundled word lists are third-party
           and keep their own terms — `words licence` prints all of them, and LICENSE and
