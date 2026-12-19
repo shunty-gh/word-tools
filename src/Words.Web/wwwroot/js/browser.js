@@ -18,3 +18,22 @@ export const painted = () => document.hidden ? yielded() : new Promise(resolve =
 
 export const openDialog = dialog => dialog.showModal();
 export const closeDialog = dialog => dialog.close();
+
+// The lock is shared by every tab. Without it two could read the same list, and the later
+// write would drop the other's line. A failed read throws, so it never leads to a write.
+export const appendLine = (key, line) => {
+    const append = () => {
+        const stored = localStorage.getItem(key) ?? '';
+        const gap = stored === '' || stored.endsWith('\n') ? '' : '\n';
+        localStorage.setItem(key, `${stored}${gap}${line}\n`);
+    };
+
+    // Locks are only offered over HTTPS and on localhost. Held a moment after writing, because
+    // another tab can take the lock before it can see what was written.
+    return navigator.locks
+        ? navigator.locks.request(key, async () => {
+            append();
+            await new Promise(resolve => setTimeout(resolve, 50));
+        })
+        : append();
+};

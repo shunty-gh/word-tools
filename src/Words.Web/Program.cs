@@ -13,7 +13,8 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 // entries come from.
 builder.Services.AddSingleton(EmbeddedLexicon.Source);
 builder.Services.AddSingleton<IBrowserStorage, LocalStorage>();
-builder.Services.AddSingleton<IPersonalWordStore, StoredPersonalWords>();
+builder.Services.AddSingleton<StoredPersonalWords>();
+builder.Services.AddSingleton<IPersonalWordStore>(services => services.GetRequiredService<StoredPersonalWords>());
 builder.Services.AddSingleton<LookupSettings>();
 builder.Services.AddSingleton<BrowserModule>();
 builder.Services.AddSingleton<IBrowserPacing>(services => services.GetRequiredService<BrowserModule>());

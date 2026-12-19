@@ -243,14 +243,20 @@ public class WordEngineCompositionTests
         });
     }
 
-    [Fact]
-    public async Task GivesWayDuringALongStretchWithNoAnswers()
+    [Theory]
+    [InlineData(3)]
+    [InlineData(21)] // Nearly every candidate is too short to look up.
+    public async Task GivesWayDuringALongStretchWithNoAnswers(int minComponentLength)
     {
         var engine = new WordEngine(await TestLexicon.OfAsync("cat"));
         using var cancellation = new CancellationTokenSource();
 
         await using var answers = engine.QueryAsync(
-            new AnagramQuery { Letters = "abcdefghijklmnopqrstuv", Compose = CompositionOptions.Default },
+            new AnagramQuery
+            {
+                Letters = "abcdefghijklmnopqrstuv",
+                Compose = new CompositionOptions { MinComponentLength = minComponentLength },
+            },
             cancellation.Token).GetAsyncEnumerator(cancellation.Token);
 
         // Returning at all, with millions of candidates untried, is what is being tested.

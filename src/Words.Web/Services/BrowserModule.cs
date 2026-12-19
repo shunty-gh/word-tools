@@ -17,6 +17,10 @@ public sealed class BrowserModule(IJSRuntime js) : IBrowserPacing
 
     public async Task YieldAsync() => await (await _module.Value).InvokeVoidAsync("yielded");
 
+    /// <summary>Adds a line to a <c>localStorage</c> item.</summary>
+    public async Task AppendLineAsync(string key, string line) =>
+        await (await _module.Value).InvokeVoidAsync("appendLine", key, line);
+
     public async Task OpenDialogAsync(ElementReference dialog) =>
         await (await _module.Value).InvokeVoidAsync("openDialog", dialog);
 
