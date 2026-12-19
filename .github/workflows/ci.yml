@@ -35,6 +35,10 @@ jobs:
       - name: Pack
         run: dotnet pack src/Words.Cli -c Release -o nupkg
 
+      # Trimming happens only on publish, so a plain build would miss what it breaks.
+      - name: Publish the web app
+        run: dotnet publish src/Words.Web -c Release -o publish/web
+
   # Add a matrix entry whenever a platform is added to the project's TargetFrameworks. Apple
   # targets need macOS; Android does not, but shares the runner so every leg restores the
   # same workloads. Windows would need its own runner.
