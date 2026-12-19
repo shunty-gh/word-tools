@@ -412,7 +412,7 @@ building it.
 
 | Area | Decision |
 |---|---|
-| Stack | C#, .NET 11 LTS; engine targets plain `net11.0` |
+| Stack | C#, .NET 11; engine targets plain `net11.0` |
 | Lexicon | ESDB 2026.02.25 (formerly SCOWL) as spine + Nediger, merged offline, committed |
 | Dialect | Both British variants, `-ise`/traditional and `-ize`/Oxford |
 | Size / variants | Size 80 of 35–85; variant level 8; roman numerals in, hacker terms out |
