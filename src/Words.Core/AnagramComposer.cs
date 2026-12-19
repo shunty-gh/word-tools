@@ -16,13 +16,30 @@ namespace Words.Core;
 /// </remarks>
 internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, CompositionOptions options)
 {
+    /// <summary>
+    /// How many candidates to try between pauses. Enough to cost little, few enough that a
+    /// browser stays responsive through a long stretch with no answers.
+    /// </summary>
+    private const int PauseInterval = 256;
+
+    /// <summary>
+    /// How many lookups to remember. A long rack has millions of candidates, nearly all of
+    /// them matching nothing, and remembering every one would exhaust a phone or a browser.
+    /// </summary>
+    private const int RememberedLimit = 100_000;
+
+    private int _tried;
+
     private readonly Dictionary<string, Entry[]> _eligibleByCanonicalForm = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// Every way of assembling the rack from two or more eligible entries.
+    /// Every way of assembling the rack from two or more eligible entries, interspersed with
+    /// nulls. A null is not an answer but a chance to pause: answers can be arbitrarily far
+    /// apart, so a caller that only got control back with each one could be held up for
+    /// seconds.
     /// </summary>
     /// <param name="rack">The full set of letters, sorted.</param>
-    public IEnumerable<Match> Compose(string rack, CancellationToken cancellationToken)
+    public IEnumerable<Match?> Compose(string rack, CancellationToken cancellationToken)
     {
         var counts = new int[26];
 
@@ -33,6 +50,12 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
 
         foreach (var components in Partition(counts, rack.Length, options.MaxComponents, cancellationToken))
         {
+            if (components is null)
+            {
+                yield return null;
+                continue;
+            }
+
             // A single component is just an ordinary anagram, which the caller has already
             // reported. Generating and discarding it costs one lookup of the whole rack.
             if (components.Length > 1)
@@ -42,7 +65,7 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
         }
     }
 
-    private IEnumerable<Entry[]> Partition(
+    private IEnumerable<Entry[]?> Partition(
         int[] counts,
         int remaining,
         int componentsLeft,
@@ -72,12 +95,14 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
 
         var lowest = LowestLetter(counts);
 
-        // Materialised before the loop mutates `counts` underneath it.
-        var candidates = SubMultisetsContaining(counts, lowest, options.MinComponentLength, remaining);
-
-        foreach (var candidate in candidates)
+        foreach (var candidate in SubMultisetsContaining(counts, lowest, options.MinComponentLength))
         {
             cancellationToken.ThrowIfCancellationRequested();
+
+            if (++_tried % PauseInterval == 0)
+            {
+                yield return null;
+            }
 
             var rest = remaining - candidate.Length;
             if (rest != 0 && rest < options.MinComponentLength)
@@ -95,6 +120,12 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
 
             foreach (var tail in Partition(counts, rest, componentsLeft - 1, cancellationToken))
             {
+                if (tail is null)
+                {
+                    yield return null;
+                    continue;
+                }
+
                 foreach (var entry in entries)
                 {
                     yield return [entry, .. tail];
@@ -109,41 +140,43 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
     /// Every sub-multiset of <paramref name="counts"/> that includes at least one
     /// <paramref name="mustInclude"/>, as canonical forms.
     /// </summary>
-    private static List<string> SubMultisetsContaining(
-        int[] counts,
-        int mustInclude,
-        int minSize,
-        int maxSize)
+    /// <remarks>
+    /// Lazy, because a long rack has millions and building them all first would hold the
+    /// caller up for as long as it takes. Counts up like an odometer, last letter fastest.
+    /// </remarks>
+    /// <param name="mustInclude">The lowest letter present in <paramref name="counts"/>.</param>
+    private static IEnumerable<string> SubMultisetsContaining(int[] counts, int mustInclude, int minSize)
     {
-        var found = new List<string>();
-        var buffer = new char[maxSize];
+        // Copied because the caller changes the counts between one candidate and the next.
+        var available = (int[])counts.Clone();
+        var taken = new int[available.Length];
+        taken[mustInclude] = 1;
+        var length = 1;
 
-        Build(0, 0);
-        return found;
-
-        void Build(int letter, int length)
+        while (true)
         {
-            if (letter == 26)
+            if (length >= minSize)
             {
-                if (length >= minSize)
-                {
-                    found.Add(new string(buffer, 0, length));
-                }
-
-                return;
+                yield return CanonicalForm(taken, length);
             }
 
-            var fewest = letter == mustInclude ? 1 : 0;
+            var letter = available.Length - 1;
 
-            for (var take = fewest; take <= counts[letter] && length + take <= maxSize; take++)
+            while (letter >= mustInclude && taken[letter] == available[letter])
             {
-                for (var i = 0; i < take; i++)
-                {
-                    buffer[length + i] = (char)('A' + letter);
-                }
-
-                Build(letter + 1, length + take);
+                var fewest = letter == mustInclude ? 1 : 0;
+                length -= taken[letter] - fewest;
+                taken[letter] = fewest;
+                letter--;
             }
+
+            if (letter < mustInclude)
+            {
+                yield break;
+            }
+
+            taken[letter]++;
+            length++;
         }
     }
 
@@ -159,7 +192,11 @@ internal sealed class AnagramComposer(Lexicon lexicon, EntryFilter filter, Compo
             .Where(e => filter.Allows(e) && CompositionOptions.IsEligibleComponent(e))
             .ToArray();
 
-        _eligibleByCanonicalForm[canonicalForm] = eligible;
+        if (_eligibleByCanonicalForm.Count < RememberedLimit)
+        {
+            _eligibleByCanonicalForm[canonicalForm] = eligible;
+        }
+
         return eligible;
     }
 

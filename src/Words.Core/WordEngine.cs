@@ -116,13 +116,16 @@ public sealed class WordEngine(Lexicon lexicon) : IWordEngine
 
             foreach (var match in composer.Compose(canonicalForm, cancellationToken))
             {
-                if (++produced % LookupYieldInterval == 0)
+                if (match is null || ++produced % LookupYieldInterval == 0)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     await Task.Yield();
                 }
 
-                yield return match;
+                if (match is not null)
+                {
+                    yield return match;
+                }
             }
         }
     }

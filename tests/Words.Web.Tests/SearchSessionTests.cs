@@ -107,34 +107,6 @@ public class SearchSessionTests
         Assert.Empty(harness.Answers);
     }
 
-    [Theory]
-    [InlineData("thequickbrownfoxjumps", 2, false)]
-    [InlineData("thequickbrownfoxjumps", 3, true)]
-    [InlineData("thequickbrownfoxjumpsover", 2, true)]
-    [InlineData("conversationalists", 3, false)]
-    [InlineData("conversationalist?", 2, false)]
-    [InlineData("conversationalist?", 3, true)]
-    public void KnowsWhichCompositionsWouldFreezeThePage(string letters, int components, bool expected) =>
-        Assert.Equal(expected, CompositionCost.IsTooGreat(letters, components));
-
-    [Fact]
-    public async Task TurnsDownACompositionThatWouldFreezeThePage()
-    {
-        var harness = new Harness("cat");
-        harness.Session.IsAnagram = harness.Session.Compose = true;
-
-        await SearchAsync(harness.Session, "thequickbrownfoxjumpsoverthelazydog");
-
-        Assert.Contains("could freeze this page", harness.Session.Status, StringComparison.Ordinal);
-        Assert.False(harness.Session.IsQueryInvalid);
-        Assert.False(harness.Session.IsBusy);
-
-        // Only composing is bounded: one answer from all the letters is a single lookup.
-        harness.Session.Compose = false;
-        await SearchAsync(harness.Session, "thequickbrownfoxjumpsoverthelazydog");
-        Assert.Equal("No answers.", harness.Session.Status);
-    }
-
     [Fact]
     public async Task ReportsASyntaxErrorAgainstTheQuery()
     {

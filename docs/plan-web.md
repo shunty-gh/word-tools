@@ -50,9 +50,8 @@ file, so the one in the root of `main`, left by an earlier setting, can be delet
 - Not tried on a real phone, or in Safari or Firefox.
 - Personal words stay in one browser and go when its site data is cleared.
 - A personal word cannot be removed once added, short of clearing the site's data.
-- Building answers from many letters is refused when it might freeze the page, which also
-  refuses some searches that would have been fine. The engine only gives way when it finds an
-  answer; having it do so between candidates would remove the need for the limit.
+- Building answers from a very long set of letters can run for minutes. The page stays
+  responsive and the search can be stopped.
 - No offline support.
 - A deep link works, but Pages serves it through `404.html` with a 404 status. People will not
   notice; search engines will not index those addresses.

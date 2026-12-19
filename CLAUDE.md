@@ -139,6 +139,10 @@ must be passed on every `InvokeAsync` path, not just the help one.
 lowest letter still unused (`AnagramComposer`). Removing that rule silently doubles or
 triples the results with reorderings of answers already found.
 
+**The nulls `AnagramComposer` yields are pauses, not answers.** `WordEngine` gives way on each
+and drops it. Without them a long rack with few answers freezes the web app, Stop button
+included, because control only comes back when an answer is found.
+
 **Limiting happens before sorting, not after** (`MatchOrdering.Arrange` in `Words.Core`).
 Survivors are chosen by likelihood — fewest words, then the weakest word — and only then put
 into the requested display order. Applying a limit after an alphabetical sort would return

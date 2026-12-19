@@ -35,9 +35,6 @@ public sealed class SearchSession(
     private const string LoadingStatus = "Loading the word list…";
     private const string LoadFailedStatus = "The word list could not be loaded. Reload the page to try again.";
 
-    private const string TooGreatStatus =
-        "Building answers from that many letters could freeze this page, so it was not tried.";
-
     private CancellationTokenSource? _running;
 
     /// <summary>Raised whenever something shown has changed outside an ordinary UI event.</summary>
@@ -194,9 +191,6 @@ public sealed class SearchSession(
         var ask = ReadForm();
         var sort = Sort;
         var isAnagram = IsAnagram;
-        var isTooGreat = IsAnagram && Compose && CompositionCost.IsTooGreat(Query, MaxComponents);
-        var canUseFewerWords = MaxComponents > 2;
-        var hasBlank = Query.AsSpan().ContainsAny('?', '.');
 
         try
         {
@@ -207,15 +201,6 @@ public sealed class SearchSession(
 
             // Asked before any slow step, so a typing mistake is reported at once.
             var matches = ask(loaded.Engine, running.Token);
-
-            if (isTooGreat)
-            {
-                // Not marked invalid: there is nothing wrong with the letters as typed.
-                Report(running, TooGreatStatus + (canUseFewerWords
-                    ? " Try building from 2 words."
-                    : hasBlank ? " Try it without the blank." : string.Empty));
-                return;
-            }
 
             if (isAnagram && !loaded.AnagramsReady)
             {
