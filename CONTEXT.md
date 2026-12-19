@@ -1,8 +1,8 @@
 # Words
 
 A solver for crossword and anagram puzzles. A shared engine answers letter-shaped
-questions about a fixed body of English words; the CLI, and later the desktop, mobile
-and web front ends, are presentation over that one engine.
+questions about a fixed body of English words; the CLI and the desktop, mobile and web
+front ends are presentation over that one engine.
 
 ## The lexicon
 

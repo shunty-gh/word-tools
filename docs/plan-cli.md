@@ -389,6 +389,7 @@ for. The two artefacts serve different audiences rather than both clearing the s
 
 MAUI and Blazor consume `Words.Core` unchanged. Both need an about screen carrying every
 bundled source's licence text, and both are distribution events — see the warning above.
+They have their own plans: [plan-maui.md](./plan-maui.md) and [plan-web.md](./plan-web.md).
 Blazor must enumerate results in chunks and yield between them,
 [ADR 0002](./adr/0002-streaming-query-results.md).
 

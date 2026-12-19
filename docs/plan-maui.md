@@ -23,10 +23,9 @@ multi-targeting.
 with both indexes built, down from 223 MB. The remaining 140 MB is the entries themselves.
 See "Memory" below for what that would take and what it would buy.
 
-**The web app will be API-backed**, not WebAssembly, so the engine runs on a server there.
-That leaves mobile as the only memory-constrained target, and weakens the WebAssembly
-rationale in [ADR 0002](./adr/0002-streaming-query-results.md) — though streaming still earns
-its place through early exit and cancellation.
+**The web app runs the engine in the browser**, as WebAssembly
+([ADR 0009](./adr/0009-web-app-runs-the-engine-in-the-browser.md)), so the mobile apps are not
+the only memory-constrained target: phone browsers are another.
 
 **No workload install was needed.** Mac Catalyst builds with the .NET 11 SDK as it stands.
 
@@ -151,10 +150,10 @@ entries, and awkwardly on `ILexiconSource`, which hands over `IReadOnlyList<Entr
 those into flat arrays would make *peak* load memory worse unless that seam changes too, and
 that seam exists to keep a remote source possible ([ADR 0006](./adr/0006-lexicon-loads-from-ordered-sources.md)).
 
-**Mobile is the only memory-constrained target.** The web app is planned as an API-backed
-service rather than WebAssembly, so `Words.Core` will run on a server where 160 MB is
-unremarkable. An earlier version of this plan claimed the web app was the strongest argument
-for flattening; that is no longer true, and the case now rests on iOS and Android alone.
+**The case for flattening rests on the mobile apps and the web app together.** The web app
+holds the same entries in a browser tab, where the managed heap measured 95 MB in desktop
+Chrome ([ADR 0009](./adr/0009-web-app-runs-the-engine-in-the-browser.md)). Neither has been
+measured on a real phone.
 
 **It cannot be settled on a simulator**, which runs on the Mac's RAM with no jetsam limits,
 and there is no physical device to test on.

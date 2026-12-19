@@ -2,12 +2,12 @@
 
 A crossword and anagram solver for British puzzles.
 
-One engine answers letter-shaped questions about a fixed body of English words. The
-command line is the first front end; MAUI (macOS, Windows, Android, iOS) and a web app are
-planned against the same engine.
+One engine answers letter-shaped questions about a fixed body of English words. Three front
+ends share it: the command line, a MAUI app (macOS, iOS, Android) and a web app.
 
-> **Status: the command line is complete.** Next are the MAUI app and the web app, both
-> built on the same engine. See [docs/plan-cli.md](docs/plan-cli.md).
+> **Status: the command line is complete** and the MAUI app works end to end. The web app is
+> in progress. See the plans for the [command line](docs/plan-cli.md),
+> [MAUI app](docs/plan-maui.md) and [web app](docs/plan-web.md).
 
 ## What it does
 
@@ -146,6 +146,13 @@ dotnet run --project src/Words.Cli -- lexicon info
 
 `lexicon info` reports what the lexicon contains and how long it takes to load.
 
+The web app runs entirely in the browser, lexicon included, so there is no server to start
+beyond the development one:
+
+```bash
+dotnet run --project src/Words.Web
+```
+
 ### Releasing
 
 Push a `v*` tag. The [release workflow](.github/workflows/release.yml) builds a binary on a
@@ -161,6 +168,10 @@ the same artefacts without publishing anything, which is the way to test a chang
 The same tag builds a signed **Android APK** and attaches it too, once a keystore is
 configured — and the Mac Catalyst package is a local script. Both are set up in
 [docs/releasing-the-apps.md](docs/releasing-the-apps.md). Neither is in a store yet.
+
+The web app is not part of a release. The [Pages workflow](.github/workflows/pages.yml)
+deploys it on every push to `main`, once the hosting in [docs/plan-web.md](docs/plan-web.md)
+is set up.
 
 ## The lexicon
 
@@ -204,6 +215,8 @@ These are separate from this project's own licence, below, and are not covered b
 src/Words.Core/              the engine — model, lexicon, indexes, queries
 src/Words.LexiconBuilding/   merges word lists into the artefact
 src/Words.Cli/               the `words` executable
+src/Words.Maui/              the desktop and mobile app
+src/Words.Web/               the web app, Blazor WebAssembly
 tests/                       xUnit, plus a BenchmarkDotNet project
 data/sources/                the pinned word lists and their licences
 data/lexicon.gz              the built artefact, committed
@@ -211,7 +224,7 @@ docs/adr/                    why things are the way they are
 ```
 
 `Words.Core` has no console, file-system or UI dependencies, which is what lets the CLI,
-MAUI and a web app share it unchanged.
+MAUI app and web app share it unchanged.
 
 ## Design notes
 
@@ -228,6 +241,8 @@ The decisions worth knowing about are recorded as ADRs:
 - [0007](docs/adr/0007-answers-link-out-to-a-search-engine.md) — why answers link out to a
   web search rather than carrying definitions
 - [0008](docs/adr/0008-apache-2-licence.md) — why Apache 2.0, and why it stops at the code
+- [0009](docs/adr/0009-web-app-runs-the-engine-in-the-browser.md) — why the web app runs the
+  engine in the browser rather than calling a service
 
 ## Licence
 
