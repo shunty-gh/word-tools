@@ -61,8 +61,10 @@ jobs:
       # still evaluates the iOS target and demands the iOS workload. Narrowing the project
       # with -p:TargetFrameworks would fix that and cannot be used — a global property
       # reaches referenced projects too, and Words.Core is net10.0.
+      # Pinned to a workload set whose iOS SDK (26.5) runs on the runner's Xcode 26.x; the
+      # newest set pulls iOS 27.3, which demands Xcode 27.3 and fails the iOS build.
       - name: Install workloads
-        run: dotnet workload restore src/Words.Maui/Words.Maui.csproj
+        run: dotnet workload restore src/Words.Maui/Words.Maui.csproj --version 10.0.400.1
 
       - name: Build
         run: dotnet build src/Words.Maui -f ${{ matrix.framework }}
