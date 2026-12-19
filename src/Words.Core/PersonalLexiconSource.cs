@@ -39,6 +39,45 @@ public sealed class PersonalLexiconSource(IPersonalWordStore store) : ILexiconSo
         return [.. entries.Values];
     }
 
+    /// <summary>
+    /// Why a word could not be added as it stands, or null if it could. Some words would be
+    /// read back from the list as something else, so they are better refused than accepted
+    /// and never found.
+    /// </summary>
+    public static string? ProblemWith(string displayForm)
+    {
+        ArgumentNullException.ThrowIfNull(displayForm);
+
+        var word = displayForm.Trim();
+
+        if (SearchKeys.From(word).Length == 0)
+        {
+            return $"'{word}' has no letters, so it could never be an answer.";
+        }
+
+        if (word.StartsWith('#'))
+        {
+            return "A word cannot start with '#'.";
+        }
+
+        return TryReadScore(word, out _, out _)
+            ? "A word cannot end with ';' and a number."
+            : null;
+    }
+
+    private static bool TryReadScore(string line, out int separator, out int score)
+    {
+        score = 0;
+        separator = line.LastIndexOf(';');
+
+        return separator > 0
+            && int.TryParse(
+                line.AsSpan(separator + 1).Trim(),
+                NumberStyles.Integer,
+                CultureInfo.InvariantCulture,
+                out score);
+    }
+
     private static bool TryParse(string line, out Entry entry)
     {
         entry = null!;
@@ -52,13 +91,7 @@ public sealed class PersonalLexiconSource(IPersonalWordStore store) : ILexiconSo
         var displayForm = trimmed;
         var score = DefaultScore;
 
-        var separator = trimmed.LastIndexOf(';');
-        if (separator > 0
-            && int.TryParse(
-                trimmed.AsSpan(separator + 1).Trim(),
-                NumberStyles.Integer,
-                CultureInfo.InvariantCulture,
-                out var stated))
+        if (TryReadScore(trimmed, out var separator, out var stated))
         {
             displayForm = trimmed[..separator].Trim();
             score = Math.Clamp(stated, 0, 100);

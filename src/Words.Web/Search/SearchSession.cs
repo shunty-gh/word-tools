@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Globalization;
 using Words.Core;
 using Words.Web.Services;
 
@@ -133,21 +132,9 @@ public sealed class SearchSession(
             return "Type a word or phrase to add.";
         }
 
-        if (SearchKeys.From(word).Length == 0)
+        if (PersonalLexiconSource.ProblemWith(word) is { } problem)
         {
-            return $"'{word}' has no letters, so it could never be an answer.";
-        }
-
-        // The stored list keeps the hand-editable file format, where this marks a comment.
-        if (word.StartsWith('#'))
-        {
-            return "A word cannot start with '#'.";
-        }
-
-        // And this gives a score, which would be cut off the word.
-        if (int.TryParse(word.AsSpan(word.LastIndexOf(';') + 1), CultureInfo.InvariantCulture, out _))
-        {
-            return "A word cannot end with ';' and a number.";
+            return problem;
         }
 
         try

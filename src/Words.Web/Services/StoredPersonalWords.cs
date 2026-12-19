@@ -41,6 +41,7 @@ public sealed class StoredPersonalWords(IBrowserStorage storage) : IPersonalWord
         await storage.AppendLineAsync(Key, displayForm.Trim());
     }
 
-    private static string[] Lines(string? stored) =>
+    /// <summary>The words in a <see cref="Snapshot"/>.</summary>
+    public static IReadOnlyList<string> Lines(string? stored) =>
         (stored ?? string.Empty).Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 }

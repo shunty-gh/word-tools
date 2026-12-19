@@ -47,7 +47,7 @@ public sealed class LexiconService(
         if (_loading is null or { IsFaulted: true } || WordsHaveChanged())
         {
             _loadedWords = personalWords.Snapshot();
-            _loading = LoadAsync();
+            _loading = LoadAsync(_loadedWords);
         }
 
         return _loading;
@@ -57,11 +57,24 @@ public sealed class LexiconService(
     private bool WordsHaveChanged() =>
         personalWords.Snapshot() is { } stored && stored != _loadedWords;
 
-    private async Task<LoadedLexicon> LoadAsync()
+    private async Task<LoadedLexicon> LoadAsync(string? storedWords)
     {
         await pacing.PaintAsync();
 
         return new LoadedLexicon(
-            await Lexicon.LoadAsync([builtIn, new PersonalLexiconSource(personalWords)]));
+            await Lexicon.LoadAsync([builtIn, new PersonalLexiconSource(new WordsAsStored(storedWords))]));
+    }
+
+    /// <summary>
+    /// The words as they were when the load began. Reading storage again part-way through
+    /// could give something other than what later changes are judged against.
+    /// </summary>
+    private sealed class WordsAsStored(string? snapshot) : IPersonalWordStore
+    {
+        public ValueTask<IReadOnlyList<string>> ReadLinesAsync(CancellationToken cancellationToken = default) =>
+            new(StoredPersonalWords.Lines(snapshot));
+
+        public ValueTask AddAsync(string displayForm, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
     }
 }

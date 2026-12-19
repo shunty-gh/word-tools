@@ -323,6 +323,36 @@ public class SearchSessionTests
     }
 
     [Fact]
+    public async Task KeepsItsWordsWhenStorageIsRefusedPartWayThroughTheLoad()
+    {
+        var harness = new Harness("cat");
+        await harness.Words.AddAsync("zyx");
+        harness.Pacing.Paint = () =>
+        {
+            harness.Storage.RefusesReads = true;
+            return Task.CompletedTask;
+        };
+
+        await SearchAsync(harness.Session, "z.x");
+
+        Assert.Equal(["zyx"], harness.Answers);
+    }
+
+    [Fact]
+    public async Task PicksUpWordsOnceStorageIsBack()
+    {
+        var harness = new Harness("cat");
+        await harness.Words.AddAsync("zyx");
+        harness.Storage.RefusesReads = true;
+        await SearchAsync(harness.Session, "z.x");
+        Assert.Empty(harness.Answers);
+
+        harness.Storage.RefusesReads = false;
+        await SearchAsync(harness.Session, "z.x");
+        Assert.Equal(["zyx"], harness.Answers);
+    }
+
+    [Fact]
     public async Task AllowsASemicolonThatIsNotAScore()
     {
         var harness = new Harness("cat");
