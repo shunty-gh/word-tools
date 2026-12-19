@@ -168,7 +168,7 @@ to the App Store, and not much before.
 
 ## What is still unmeasured
 
-The app's memory on a phone with little of it. [plan-maui.md](plan-maui.md) records figures from
-a 12 GB Android phone and a 6 GB iPad, where it was comfortable. The Android APK is the cheapest
+The app's memory use has not been measured on a low-memory phone. [plan-maui.md](plan-maui.md)
+records figures from a 12 GB Android phone and a 6 GB iPad, where it was comfortable. The Android APK is the cheapest
 way to try a 4 GB phone: install it and see whether it survives in the background. If it does
 not, the fix is the entry flattening described in that plan.
