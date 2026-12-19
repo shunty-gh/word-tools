@@ -93,6 +93,10 @@ certificates come from.
 
 ### What it needs
 
+The .NET 11 Apple workload requires Xcode 27.3 or later on macOS 26.6 or later. Select it
+with `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer` if it is not already
+the active Xcode.
+
 1. **An Apple Developer Program membership** — you have this.
 
 2. **Two certificates** in your login keychain: *Developer ID Application* signs the `.app`,

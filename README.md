@@ -133,7 +133,7 @@ words pattern RED.ERRING
 
 ## Building
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Requires the [.NET 11 SDK](https://dotnet.microsoft.com/download).
 
 ```bash
 git clone https://github.com/shunty-gh/word-tools.git
